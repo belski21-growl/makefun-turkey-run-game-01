@@ -1,8 +1,8 @@
 # makefun-turkey-run-game-01
 
-![turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)
-![rank](https://make.fun/badge/turkey-run-game-01/belski21-growl/makefun-turkey-run-game-01/rank.svg)
-![reward](https://make.fun/badge/turkey-run-game-01/belski21-growl/makefun-turkey-run-game-01/reward.svg)
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/belski21-growl/makefun-turkey-run-game-01/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/belski21-growl/makefun-turkey-run-game-01/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 
 **Pardon Run — Wattle's 1,500 m Escape: 5 Zones, 1 Decoy, 1 Bell.** A complete
 turkey escape game for the make.fun turkey-run-game-01 bounty: Wattle the
