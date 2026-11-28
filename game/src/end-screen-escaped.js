@@ -1,40 +1,36 @@
-// Pardon Run — end screen, escaped: the Pardon Bell rings, Wattle is pardoned,
-// the final score and the best combo are celebrated. Restart with R or a click.
-import { formatScore } from './score.js';
+// Pardon Run v2 — end screen ESCAPED: Wattle rings the Pardon Bell at the
+// Moonrise Gate. The bell sits high; the final score sits well below its
+// frame so the two never overlap (v1 m1 fix).
+import { GAME_WIDTH } from './config.js';
+import { drawMoonriseSky } from './moonrise-sky.js';
 import { drawPardonBell } from './pardon-bell.js';
+import { scoreText } from './score-system.js';
 
-export function drawEndScreenEscaped(ctx, state) {
-  ctx.save();
-  ctx.fillStyle = 'rgba(20, 60, 25, 0.88)';
-  ctx.fillRect(0, 0, 1280, 720);
-  drawPardonBell(ctx, 640, 520, state.time, true);
+export function drawEndScreenEscaped(ctx, world) {
+  drawMoonriseSky(ctx, world);
+  ctx.fillStyle = 'rgba(10,16,32,0.45)';
+  ctx.fillRect(0, 0, GAME_WIDTH, 800);
+  drawPardonBell(ctx, 640, 250, 1.3, true);
   ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd65a';
   ctx.font = 'bold 84px sans-serif';
-  ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+  ctx.strokeStyle = '#5a2a00';
   ctx.lineWidth = 8;
   ctx.strokeText('ESCAPED!', 640, 130);
-  ctx.fillStyle = '#ffd65a';
   ctx.fillText('ESCAPED!', 640, 130);
+  ctx.fillStyle = '#fff';
   ctx.font = 'bold 30px sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText('The Pardon Bell rings — Wattle is pardoned!', 640, 180);
-  ctx.fillText('Thanksgiving dinner is cancelled. The turkey lives!', 640, 220);
-  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText('Wattle rang the Pardon Bell — no Thanksgiving dinner today!', 640, 470);
+  ctx.font = 'bold 44px sans-serif';
   ctx.fillStyle = '#ffd65a';
-  ctx.fillText(`FINAL SCORE  ${formatScore(state.score)}`, 640, 545);
-  ctx.font = '22px sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText(`1,200 m run  •  ${state.cornCollected} corn  •  ${state.nearMisses} near-misses  •  best combo x${state.bestCombo}`, 640, 582);
-  ctx.fillStyle = '#d63a2f';
-  ctx.beginPath();
-  ctx.roundRect(490, 614, 300, 60, 12);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
+  ctx.fillText('FINAL SCORE ' + scoreText(world), 640, 580);
+  ctx.fillStyle = '#fff';
+  ctx.font = '26px sans-serif';
+  ctx.fillText(
+    '1,500 m  •  Best combo x' + world.bestCombo + '  •  ' + world.nearMisses +
+    ' near-misses  •  ' + world.corn + ' corn',
+    640, 630,
+  );
   ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('PRESS R / CLICK TO RUN AGAIN', 640, 653);
-  ctx.restore();
-}
-
-export function escapedRestartButtonHit(x, y) {
-  return x >= 490 && x <= 790 && y >= 614 && y <= 674;
+  ctx.fillText('Press R or click to run again', 640, 700);
 }

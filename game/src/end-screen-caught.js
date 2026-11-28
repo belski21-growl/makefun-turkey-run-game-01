@@ -1,51 +1,89 @@
-// Pardon Run — end screen, caught: the farmer finally grabs Wattle. The run's
-// numbers stay on screen so the player knows what to beat next time.
-import { formatScore } from './score.js';
+// Pardon Run v2 — end screen CAUGHT: the farmer finally grabs Wattle, the
+// oven glows behind him. Distance reached and score are shown honestly,
+// plus restart.
+import { GAME_WIDTH } from './config.js';
+import { scoreText } from './score-system.js';
 
-export function drawEndScreenCaught(ctx, state) {
-  ctx.save();
-  ctx.fillStyle = 'rgba(50, 12, 8, 0.9)';
-  ctx.fillRect(0, 0, 1280, 720);
-  // A sad empty plate with a fork, centre stage.
-  ctx.fillStyle = '#e8e2d0';
+export function drawEndScreenCaught(ctx, world) {
+  ctx.fillStyle = '#2a1a12';
+  ctx.fillRect(0, 0, GAME_WIDTH, 800);
+  ctx.fillStyle = 'rgba(255,120,40,0.22)';
   ctx.beginPath();
-  ctx.ellipse(640, 330, 150, 46, 0, 0, Math.PI * 2);
+  ctx.arc(640, 420, 300, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#c9c9c9';
+  ctx.fillStyle = 'rgba(255,120,40,0.12)';
   ctx.beginPath();
-  ctx.ellipse(640, 330, 100, 28, 0, 0, Math.PI * 2);
+  ctx.arc(640, 420, 420, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#8a5a2b';
-  ctx.font = 'bold 44px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('🍗', 640, 348);
-  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ff6b4a';
   ctx.font = 'bold 84px sans-serif';
-  ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+  ctx.strokeStyle = '#3a0d00';
   ctx.lineWidth = 8;
-  ctx.strokeText('CAUGHT!', 640, 130);
-  ctx.fillStyle = '#ff8a7a';
-  ctx.fillText('CAUGHT!', 640, 130);
-  ctx.font = 'bold 28px sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText(state.endReason || 'The farmer caught Wattle before the bell.', 640, 180);
-  ctx.fillText('Thanksgiving dinner is back on the menu…', 640, 216);
-  ctx.font = 'bold 34px sans-serif';
+  ctx.strokeText('CAUGHT!', 640, 150);
+  ctx.fillText('CAUGHT!', 640, 150);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 30px sans-serif';
+  ctx.fillText('The farmer got Wattle at ' + Math.floor(world.distanceM) + ' m...', 640, 230);
+  ctx.font = '26px sans-serif';
+  ctx.fillStyle = '#ffe9a8';
+  ctx.fillText('Tip: jump the fences, hide in hay — or drop a DECOY with C!', 640, 280);
+  drawCaughtFarmer(ctx);
+  ctx.font = 'bold 44px sans-serif';
   ctx.fillStyle = '#ffd65a';
-  ctx.fillText(`SCORE  ${formatScore(state.score)}`, 640, 500);
-  ctx.font = '22px sans-serif';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText(`${Math.floor(state.distanceM)} m of 1,200 m  •  ${state.cornCollected} corn  •  best combo x${state.bestCombo}`, 640, 540);
-  ctx.fillStyle = '#d63a2f';
-  ctx.beginPath();
-  ctx.roundRect(490, 580, 300, 60, 12);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
+  ctx.fillText('FINAL SCORE ' + scoreText(world), 640, 640);
+  ctx.fillStyle = '#fff';
+  ctx.font = '26px sans-serif';
+  ctx.fillText(
+    'Best combo x' + world.bestCombo + '  •  ' + world.nearMisses +
+    ' near-misses  •  ' + world.corn + ' corn',
+    640, 690,
+  );
   ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('PRESS R / CLICK TO TRY AGAIN', 640, 619);
-  ctx.restore();
+  ctx.fillText('Press R or click to try again', 640, 740);
 }
 
-export function caughtRestartButtonHit(x, y) {
-  return x >= 490 && x <= 790 && y >= 580 && y <= 640;
+function drawCaughtFarmer(ctx) {
+  ctx.save();
+  ctx.translate(640, 560);
+  ctx.scale(1.4, 1.4);
+  ctx.fillStyle = '#c0392b';
+  ctx.fillRect(-30, -96, 60, 54);
+  ctx.fillStyle = '#f0c08a';
+  ctx.beginPath();
+  ctx.arc(0, -118, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath();
+  ctx.arc(-9, -122, 3.5, 0, Math.PI * 2);
+  ctx.arc(9, -122, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#5a3a1a';
+  ctx.beginPath();
+  ctx.ellipse(0, -104, 16, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#7a2a1a';
+  ctx.beginPath();
+  ctx.ellipse(0, -96, 12, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d9a441';
+  ctx.beginPath();
+  ctx.ellipse(0, -138, 34, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#b8862e';
+  ctx.beginPath();
+  ctx.ellipse(0, -142, 20, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#c0392b';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-28, -84);
+  ctx.lineTo(-44, -50);
+  ctx.moveTo(28, -84);
+  ctx.lineTo(44, -50);
+  ctx.stroke();
+  ctx.fillStyle = '#2f4a7a';
+  ctx.fillRect(-26, -46, 20, 46);
+  ctx.fillRect(6, -46, 20, 46);
+  ctx.restore();
 }

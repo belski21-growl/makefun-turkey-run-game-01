@@ -1,44 +1,30 @@
-// Pardon Run — Wattle the turkey: run cycle, jump physics, stumble, hide.
-// One job: the player's body and movement, nothing else.
-import { PARDON_RUN_CONFIG } from './config.js';
+// Pardon Run v2 — Wattle the turkey: run, jump, land. One job: turkey physics.
+import { GRAVITY, GROUND_Y, JUMP_VELOCITY } from './config.js';
 
-export function createTurkeyPlayer() {
-  return {
-    x: PARDON_RUN_CONFIG.turkeyX,
-    y: PARDON_RUN_CONFIG.groundY,
-    vy: 0,
-    width: 64,
-    height: 58,
-    onGround: true,
-    runPhase: 0,
-    stumbleTimer: 0,
-    hiding: false,
-  };
-}
-
-export function updateTurkeyPlayer(turkey, dt, state) {
-  turkey.runPhase += dt * (state.speedPx / 26);
-  if (turkey.stumbleTimer > 0) turkey.stumbleTimer -= dt;
-  if (!turkey.onGround) {
-    turkey.vy += PARDON_RUN_CONFIG.gravity * dt;
-    turkey.y += turkey.vy * dt;
-    if (turkey.y >= PARDON_RUN_CONFIG.groundY) {
-      turkey.y = PARDON_RUN_CONFIG.groundY;
-      turkey.vy = 0;
-      turkey.onGround = true;
+export function updateTurkeyPlayer(world, input, dt) {
+  const t = world.turkey;
+  if (input.jump && t.onGround && !t.hidden) {
+    t.vy = JUMP_VELOCITY;
+    t.onGround = false;
+  }
+  if (!t.onGround) {
+    t.vy += GRAVITY * dt;
+    t.y += t.vy * dt;
+    if (t.y >= GROUND_Y) {
+      t.y = GROUND_Y;
+      t.vy = 0;
+      t.onGround = true;
     }
+  }
+  t.runPhase += dt * (t.onGround ? 14 : 4);
+  if (t.invulnT > 0) t.invulnT -= dt;
+  if (t.hideT > 0) {
+    t.hideT -= dt;
+    if (t.hideT <= 0) t.hidden = false;
   }
 }
 
-export function jumpTurkeyPlayer(turkey) {
-  if (!turkey.onGround || turkey.hiding) return false;
-  turkey.vy = PARDON_RUN_CONFIG.jumpVelocity;
-  turkey.onGround = false;
-  return true;
-}
-
-export function stumbleTurkeyPlayer(turkey) {
-  turkey.stumbleTimer = 0.55;
-  turkey.vy = -260;
-  turkey.onGround = false;
+// Feet height above the ground in pixels; 0 means running on the ground.
+export function turkeyJumpHeight(world) {
+  return GROUND_Y - world.turkey.y;
 }

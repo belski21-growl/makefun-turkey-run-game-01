@@ -1,35 +1,51 @@
-// Pardon Run — tuning constants for Wattle's 1,200 m escape to the Pardon Bell.
-// One job: every number the game balances lives here, so tuning never touches logic.
-export const PARDON_RUN_CONFIG = {
-  canvasWidth: 1280,
-  canvasHeight: 720,
-  groundY: 580,
-  totalDistanceM: 1200,
-  turkeyX: 300,
-  gravity: 2400,
-  jumpVelocity: -880,
-  baseSpeedPx: 300,
-  maxSpeedPx: 470,
-  metersPerPixel: 0.045,
-  maxLives: 3,
-  maxCombo: 8,
-  bellShardsNeeded: 3,
-  farmerCatchGapPx: 46,
-  farmerStartGapPx: 420,
-  nearMissBandPx: 64,
-  zoneBoundsM: [0, 300, 600, 900, 1200],
-  zoneNames: ['FARMYARD', 'BARN', 'KITCHEN', 'FOREST GATE'],
-  zoneColors: ['#e8a94e', '#b07a3e', '#8f5a3a', '#4d7a4a'],
-};
+// Pardon Run v2 — shared tuning constants: 5 zones x 300 m, 7 obstacles, 5 pickups.
+export const GAME_WIDTH = 1280;
+export const GAME_HEIGHT = 800;
+export const GROUND_Y = 640;
+export const TURKEY_X = 300;
+export const PX_PER_M = 55;
+export const TOTAL_DISTANCE_M = 1500;
+export const ZONE_LENGTH_M = 300;
+export const GRAVITY = 2400;
+export const JUMP_VELOCITY = -1050;
+export const MAX_LIVES = 3;
+export const MAX_DECOYS = 3;
+export const DECOY_DIVERT_SECONDS = 3;
+export const FARMER_CATCH_GAP_PX = 30;
+export const FARMER_START_GAP_PX = 280;
+export const HIDE_SECONDS = 2.5;
+export const SEARCH_SECONDS = 3.2;
 
-export function zoneIndexForDistance(distanceM) {
-  const bounds = PARDON_RUN_CONFIG.zoneBoundsM;
-  for (let i = bounds.length - 2; i >= 0; i--) {
-    if (distanceM >= bounds[i]) return i;
-  }
+export const ZONES = [
+  { name: 'FARMYARD', from: 0, skyTop: '#ffb347', skyBottom: '#ffe9a8' },
+  { name: 'BARN', from: 300, skyTop: '#f7c873', skyBottom: '#fdf0c0' },
+  { name: 'KITCHEN', from: 600, skyTop: '#f2d8a7', skyBottom: '#fbf3dd' },
+  { name: 'FOREST', from: 900, skyTop: '#1d2f57', skyBottom: '#3d5a80' },
+  { name: 'MOONRISE GATE', from: 1200, skyTop: '#0f1c3d', skyBottom: '#274060' },
+];
+
+export function zoneIndexFor(distanceM) {
+  if (distanceM >= 1200) return 4;
+  if (distanceM >= 900) return 3;
+  if (distanceM >= 600) return 2;
+  if (distanceM >= 300) return 1;
   return 0;
 }
 
-export function zoneNameForDistance(distanceM) {
-  return PARDON_RUN_CONFIG.zoneNames[zoneIndexForDistance(distanceM)];
+export function zoneNameFor(distanceM) {
+  return ZONES[zoneIndexFor(distanceM)].name;
+}
+
+// Base running speed in metres per second, rising one step per zone.
+export function baseSpeedFor(distanceM) {
+  return 7 + zoneIndexFor(distanceM) * 0.7;
+}
+
+// Seconds between obstacle spawns; the run gets denser the further Wattle gets.
+export function spawnIntervalFor(distanceM) {
+  return 1.55 - zoneIndexFor(distanceM) * 0.11;
+}
+
+export function scrollSpeedPx(distanceM) {
+  return baseSpeedFor(distanceM) * PX_PER_M;
 }

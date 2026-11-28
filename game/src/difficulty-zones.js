@@ -1,13 +1,16 @@
-// Pardon Run — difficulty by zone: speed, spawn gaps and the farmer's closing
-// rate all grow as Wattle runs from farmyard to forest gate.
-import { PARDON_RUN_CONFIG, zoneIndexForDistance } from './config.js';
+// Pardon Run v2 — difficulty ramp: speed and spawn density rise one step
+// per zone, so the Moonrise Gate is the fastest, densest stretch of the run.
+import { baseSpeedFor, spawnIntervalFor, zoneIndexFor } from './config.js';
 
-export function updateDifficultyZones(state, dt) {
-  const zone = zoneIndexForDistance(state.distanceM);
-  const target = PARDON_RUN_CONFIG.baseSpeedPx + zone * 55;
-  state.speedPx += (target - state.speedPx) * Math.min(1, dt * 0.8);
+export function updateDifficultyZones(world) {
+  world.zoneIndex = zoneIndexFor(world.distanceM);
+  world.speedMps = baseSpeedFor(world.distanceM);
 }
 
-export function farmerCloseRateForZone(distanceM) {
-  return 26 + zoneIndexForDistance(distanceM) * 6;
+export function currentSpawnInterval(world) {
+  return spawnIntervalFor(world.distanceM);
+}
+
+export function difficultyLabel(world) {
+  return ['EASY', 'STEADY', 'BUSY', 'FRANTIC', 'MOONLIT'][world.zoneIndex];
 }

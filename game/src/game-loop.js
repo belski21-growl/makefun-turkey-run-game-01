@@ -1,25 +1,32 @@
-// Pardon Run — game loop: requestAnimationFrame with a clamped delta, so the
-// run plays the same on a fast or a slow machine.
-export function createGameLoop(step, render) {
-  let running = false;
+// Pardon Run v2 — game loop: requestAnimationFrame at 60 fps, fixed-step
+// ticks, edge-triggered input consumed once per frame.
+import { stepGame } from './world-step.js';
+
+export function startGameLoop(ctx, world, input, draw) {
   let last = 0;
+  let acc = 0;
+  const STEP = 1 / 60;
+  let frames = 0;
+
   function frame(now) {
-    if (!running) return;
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    const dt = Math.min((now - last) / 1000 || STEP, 0.1);
     last = now;
-    step(dt);
-    render();
+    acc += dt;
+    let guard = 0;
+    while (acc >= STEP && guard < 5) {
+      stepGame(world, input, STEP);
+      acc -= STEP;
+      guard++;
+    }
+    input.jump = false;
+    input.hide = false;
+    input.decoy = false;
+    input.start = false;
+    input.restart = false;
+    draw(ctx, world);
+    frames++;
+    if (frames === 3 && typeof window !== 'undefined') window.__shotReady = true;
     requestAnimationFrame(frame);
   }
-  return {
-    start() {
-      if (running) return;
-      running = true;
-      last = performance.now();
-      requestAnimationFrame(frame);
-    },
-    stop() {
-      running = false;
-    },
-  };
+  requestAnimationFrame(frame);
 }

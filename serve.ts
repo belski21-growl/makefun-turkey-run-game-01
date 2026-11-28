@@ -1,17 +1,21 @@
-// Pardon Run — tiny static server for local play-testing (Node 22, stdlib only).
-// Serves game/ on http://localhost:8080. Development convenience, not part of the entry.
+// Pardon Run v2 — tiny static server for local playtesting only.
+// Serves game/ on http://localhost:8080: `node serve.ts`, then open the URL
+// in desktop Chrome. Nothing here is part of the game itself.
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
-const portArg = Number(process.argv[process.argv.indexOf('--port') + 1]);
-const port = Number.isInteger(portArg) && portArg > 0 && portArg < 65536 ? portArg : 8080;
+const args = process.argv.slice(2);
+const portIndex = args.indexOf('--port');
+const wanted = portIndex === -1 ? 8080 : Number(args[portIndex + 1]);
+const port = Number.isInteger(wanted) && wanted > 0 && wanted < 65536 ? wanted : 8080;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
@@ -50,5 +54,5 @@ createServer((request, response) => {
   });
   createReadStream(file).pipe(response);
 }).listen(port, '127.0.0.1', () => {
-  console.log(`Pardon Run game/ is on http://localhost:${port}`);
+  console.log(`game/ is on http://localhost:${port}`);
 });

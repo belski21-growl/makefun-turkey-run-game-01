@@ -1,43 +1,47 @@
-// Pardon Run — barn zone (300–600 m): dark timber, hanging lanterns, hay bales
-// and dust in the shafts of light. Knives start falling here.
-export function drawZoneBarn(ctx, time, scrollX) {
-  ctx.save();
-  const wall = ctx.createLinearGradient(0, 0, 0, 580);
-  wall.addColorStop(0, '#6e4218');
-  wall.addColorStop(1, '#4a2c10');
-  ctx.fillStyle = wall;
-  ctx.fillRect(0, 0, 1280, 580);
-  // Timber beams.
-  ctx.fillStyle = '#3a2210';
-  for (let i = 0; i < 6; i++) {
-    ctx.fillRect(i * 230 - ((scrollX * 0.2) % 230), 0, 26, 580);
+// Pardon Run v2 — zone 2 BARN: a BRIGHT warm barn interior (v1 was dark and
+// flat): pale honey wood planks, sunbeams through the loft window, hay floor.
+import { GAME_WIDTH, GAME_HEIGHT, GROUND_Y } from './config.js';
+
+export function drawZoneBarn(ctx, world) {
+  ctx.fillStyle = '#e8b96f';
+  ctx.fillRect(0, 0, GAME_WIDTH, GROUND_Y);
+  ctx.fillStyle = '#dfa955';
+  for (let y = 0; y < GROUND_Y; y += 64) {
+    ctx.fillRect(0, y, GAME_WIDTH, 4);
   }
-  ctx.fillRect(0, 120, 1280, 18);
-  // Hanging lanterns.
-  for (let i = 0; i < 4; i++) {
-    const lx = 200 + i * 300 - ((scrollX * 0.3) % 1200);
-    ctx.strokeStyle = '#2a1808';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(lx, 138);
-    ctx.lineTo(lx, 190);
-    ctx.stroke();
-    ctx.fillStyle = '#ffd65a';
-    ctx.beginPath();
-    ctx.ellipse(lx, 205, 16, 22, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 214, 90, 0.18)';
-    ctx.beginPath();
-    ctx.arc(lx, 205, 60, 0, Math.PI * 2);
-    ctx.fill();
+  ctx.fillStyle = '#c98f4e';
+  for (let x = 0; x < GAME_WIDTH; x += 160) {
+    ctx.fillRect(x, 0, 8, GROUND_Y);
   }
-  // Straw floor.
-  ctx.fillStyle = '#8a6238';
-  ctx.fillRect(0, 500, 1280, 80);
-  ctx.fillStyle = '#d9a83c';
-  for (let i = 0; i < 40; i++) {
-    const sx = ((i * 97 - scrollX) % 1400 + 1400) % 1400 - 60;
-    ctx.fillRect(sx, 520 + (i % 5) * 10, 26, 3);
+  ctx.fillStyle = 'rgba(255,244,190,0.5)';
+  ctx.beginPath();
+  ctx.moveTo(560, 0);
+  ctx.lineTo(760, 0);
+  ctx.lineTo(980, GROUND_Y);
+  ctx.lineTo(700, GROUND_Y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7a5230';
+  ctx.fillRect(880, 90, 220, 180);
+  ctx.fillStyle = '#fff3c4';
+  ctx.fillRect(900, 110, 180, 140);
+  ctx.strokeStyle = '#7a5230';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(990, 110);
+  ctx.lineTo(990, 250);
+  ctx.moveTo(900, 180);
+  ctx.lineTo(1080, 180);
+  ctx.stroke();
+  ctx.fillStyle = '#d9a441';
+  ctx.beginPath();
+  ctx.ellipse(180, 600, 90, 46, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#c99a2e';
+  ctx.fillRect(0, GROUND_Y, GAME_WIDTH, GAME_HEIGHT - GROUND_Y);
+  ctx.fillStyle = '#b3852a';
+  for (let i = 0; i < 12; i++) {
+    const x = ((i * 211 + Math.floor(world.time * 40)) % 1400) - 60;
+    ctx.fillRect(x, GROUND_Y + 26 + (i % 4) * 32, 30, 4);
   }
-  ctx.restore();
 }

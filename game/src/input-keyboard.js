@@ -1,28 +1,23 @@
-// Pardon Run — keyboard input: arrows / space to jump and hide, Enter to start,
-// R to restart, P to pause. One job: turn key events into game intents.
-export function createKeyboardInput(actions) {
-  const keys = new Set();
-  function onKeyDown(event) {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) {
-      event.preventDefault();
-    }
+// Pardon Run v2 — keyboard controls: Space/Up jump, S/Down hide, C decoy,
+// Enter start, R restart, M mute. Edge flags are consumed by the loop.
+export function attachKeyboardControls(world, input) {
+  window.addEventListener('keydown', (event) => {
     if (event.repeat) return;
-    keys.add(event.key);
-    if (event.key === ' ' || event.key === 'ArrowUp') actions.jump();
-    if (event.key === 'ArrowDown') actions.hide();
-    if (event.key === 'Enter') actions.start();
-    if (event.key === 'r' || event.key === 'R') actions.restart();
-    if (event.key === 'p' || event.key === 'P') actions.togglePause();
-  }
-  function onKeyUp(event) {
-    keys.delete(event.key);
-    if (event.key === 'ArrowDown') actions.unhide();
-  }
-  window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('keyup', onKeyUp);
-  return {
-    isDown(key) {
-      return keys.has(key);
-    },
-  };
+    const key = event.key;
+    if (key === ' ' || key === 'ArrowUp') {
+      input.jump = true;
+      if (world.screen === 'title') input.start = true;
+      event.preventDefault();
+    } else if (key === 's' || key === 'S' || key === 'ArrowDown') {
+      input.hide = true;
+    } else if (key === 'c' || key === 'C') {
+      input.decoy = true;
+    } else if (key === 'Enter') {
+      input.start = true;
+    } else if (key === 'r' || key === 'R') {
+      input.restart = true;
+    } else if (key === 'm' || key === 'M') {
+      world.muted = !world.muted;
+    }
+  });
 }

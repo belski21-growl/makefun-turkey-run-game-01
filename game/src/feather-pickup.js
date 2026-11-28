@@ -1,33 +1,32 @@
-// Pardon Run — feather pickup: a golden feather. +1 life, up to the 3-feather
-// maximum. The only way to earn a life back.
-import { PARDON_RUN_CONFIG } from './config.js';
+// Pardon Run v2 — feather pickup: restores one life, up to the 3-feather max.
+// Feathers are Wattle's lives, shown as feathers in the HUD.
+import { MAX_LIVES } from './config.js';
 
-export function createFeatherPickup(x, y) {
+export function makeFeatherPickup(x, y) {
   return { kind: 'feather', x, y, width: 30, height: 40, taken: false };
 }
 
-export function drawFeatherPickup(ctx, feather, time) {
-  const bob = Math.sin(time * 3 + feather.x * 0.02) * 5;
-  ctx.save();
-  ctx.translate(feather.x, feather.y + bob);
-  ctx.rotate(Math.sin(time * 2) * 0.2);
-  ctx.fillStyle = '#f2c230';
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 9, 20, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(0, -4, 4, 12, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#d9a81f';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, 18);
-  ctx.lineTo(0, 26);
-  ctx.stroke();
-  ctx.restore();
+export function collectFeatherPickup(world) {
+  if (world.lives < MAX_LIVES) world.lives += 1;
+  world.score += 100;
 }
 
-export function applyFeatherPickup(state) {
-  state.lives = Math.min(PARDON_RUN_CONFIG.maxLives, state.lives + 1);
+export function drawFeatherPickup(ctx, p) {
+  ctx.save();
+  ctx.translate(p.x + 15, p.y + 20);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 10, 18, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#c94f30';
+  ctx.beginPath();
+  ctx.ellipse(0, -2, 4, 12, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#8a8a8a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -18);
+  ctx.lineTo(4, 18);
+  ctx.stroke();
+  ctx.restore();
 }

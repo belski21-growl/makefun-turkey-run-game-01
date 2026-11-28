@@ -1,60 +1,76 @@
-// Pardon Run — carving knives: the farmer's signature weapon. Some knives fall
-// from the rafters, some he throws straight at Wattle. Both whistle as they fly.
-export function createFallingKnife(x) {
-  return { kind: 'knife-fall', x, y: -40, vy: 520, width: 22, height: 64, passed: false, hit: false };
+// Pardon Run v2 — carving knives: one falls from the sky and sticks in the
+// ground (jump it), one is thrown by the farmer and flies at Wattle (jump it).
+// Falling knives are drawn BIG and high-contrast so they read at 256 px wide.
+import { GROUND_Y } from './config.js';
+
+export function makeFallingKnife(x) {
+  return { kind: 'knife-fall', x, y: -40, vy: 540, width: 34, height: 110, stuck: false, stuckT: 0, passed: false, hit: false };
 }
 
-export function createThrownKnife(x, y) {
-  return { kind: 'knife-throw', x, y, vx: -620, vy: 60, width: 56, height: 14, passed: false, hit: false };
+export function makeThrownKnife(x) {
+  // Flies at about scroll speed: fast enough to read as thrown, slow enough
+  // that it arrives as its own beat instead of landing on Wattle mid-jump
+  // right after the obstacle ahead of it.
+  return { kind: 'knife-throw', x, y: GROUND_Y - 82, vx: -300, vy: 0, width: 58, height: 16, passed: false, hit: false };
 }
 
-export function updateCarvingKnife(knife, dt) {
-  if (knife.kind === 'knife-fall') {
-    knife.y += knife.vy * dt;
-    knife.vy += 900 * dt;
-  } else {
-    knife.x += knife.vx * dt;
-    knife.y += knife.vy * dt;
+export function updateCarvingKnife(o, dt) {
+  if (o.kind === 'knife-fall') {
+    if (!o.stuck) {
+      o.y += o.vy * dt;
+      if (o.y >= GROUND_Y - o.height) {
+        o.y = GROUND_Y - o.height;
+        o.stuck = true;
+        o.stuckT = 0;
+      }
+    } else {
+      o.stuckT += dt;
+    }
+  } else if (o.kind === 'knife-throw') {
+    o.x += o.vx * dt;
   }
 }
 
-export function drawCarvingKnife(ctx, knife) {
+export function drawCarvingKnife(ctx, o) {
   ctx.save();
-  ctx.translate(knife.x, knife.y);
-  if (knife.kind === 'knife-fall') {
-    ctx.rotate(0.12);
-    ctx.fillStyle = '#d7dbe0';
+  if (o.kind === 'knife-fall') {
+    ctx.translate(o.x + 17, o.y + 55);
+    ctx.fillStyle = '#e8eef2';
     ctx.beginPath();
-    ctx.moveTo(-8, -30);
-    ctx.lineTo(8, -30);
-    ctx.lineTo(0, 18);
+    ctx.moveTo(0, -55);
+    ctx.lineTo(13, -18);
+    ctx.lineTo(8, 30);
+    ctx.lineTo(-8, 30);
+    ctx.lineTo(-13, -18);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#5a3a1a';
-    ctx.fillRect(-6, 18, 12, 16);
+    ctx.strokeStyle = '#5a6b7a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#a01818';
+    ctx.fillRect(-11, 30, 22, 22);
+    ctx.fillStyle = '#ffd65a';
+    ctx.fillRect(-11, 48, 22, 4);
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-22, -70);
+    ctx.lineTo(-22, 10);
+    ctx.moveTo(22, -70);
+    ctx.lineTo(22, 10);
+    ctx.stroke();
   } else {
-    ctx.rotate(0.5);
-    ctx.fillStyle = '#d7dbe0';
+    ctx.translate(o.x + 29, o.y + 8);
+    ctx.rotate(0.12);
+    ctx.fillStyle = '#e8eef2';
     ctx.beginPath();
-    ctx.moveTo(-26, -6);
-    ctx.lineTo(14, -6);
-    ctx.lineTo(26, 0);
-    ctx.lineTo(14, 6);
-    ctx.lineTo(-26, 6);
+    ctx.moveTo(-29, 0);
+    ctx.lineTo(8, -7);
+    ctx.lineTo(8, 7);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#5a3a1a';
-    ctx.fillRect(-34, -6, 10, 12);
+    ctx.fillStyle = '#a01818';
+    ctx.fillRect(8, -6, 20, 12);
   }
-  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-knife.width, 0);
-  ctx.lineTo(-knife.width - 26, 0);
-  ctx.stroke();
   ctx.restore();
-}
-
-export function spawnCarvingKnife(kind, x, y) {
-  return kind === 'knife-throw' ? createThrownKnife(x, y) : createFallingKnife(x);
 }

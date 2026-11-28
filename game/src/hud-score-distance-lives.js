@@ -1,53 +1,67 @@
-// Pardon Run — HUD: score, distance, lives, zone and combo, drawn big and
-// high-contrast so they read clearly even shrunk onto the judge's contact sheet.
-import { zoneNameForDistance, PARDON_RUN_CONFIG } from './config.js';
-import { formatScore } from './score.js';
-import { drawLivesHearts } from './lives-hearts.js';
+// Pardon Run v2 — HUD: score, distance, lives (feathers), zone, combo,
+// decoys left, shield/shards, and the 1,500 m progress bar to the bell.
+// All text is clamped inside the frame with a wide margin.
+import { GAME_WIDTH, GAME_HEIGHT, GROUND_Y, TOTAL_DISTANCE_M } from './config.js';
+import { scoreText } from './score-system.js';
+import { comboLabel } from './near-miss-combo.js';
+import { zoneNameFor } from './config.js';
 
-export function renderHudScoreDistanceLives(ctx, state, turkey) {
+export function drawHudScoreDistanceLives(ctx, world) {
   ctx.save();
-  // Top bar.
-  ctx.fillStyle = 'rgba(30, 18, 8, 0.72)';
-  ctx.fillRect(0, 0, 1280, 74);
-  ctx.fillStyle = '#ffd65a';
-  ctx.font = 'bold 26px sans-serif';
+  ctx.fillStyle = 'rgba(20,16,10,0.55)';
+  ctx.fillRect(0, 0, GAME_WIDTH, 92);
   ctx.textAlign = 'left';
-  ctx.fillText(`SCORE ${formatScore(state.score)}`, 18, 32);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#ffd65a';
+  ctx.font = 'bold 30px sans-serif';
+  ctx.fillText('SCORE ' + scoreText(world), 90, 44);
+  ctx.fillStyle = '#fff';
   ctx.font = 'bold 24px sans-serif';
-  const remaining = Math.max(0, PARDON_RUN_CONFIG.totalDistanceM - state.distanceM);
-  ctx.fillText(`${Math.floor(state.distanceM)} m  •  ${remaining} m to the bell`, 18, 62);
-  // Zone badge, centre.
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffd65a';
-  ctx.font = 'bold 26px sans-serif';
-  ctx.fillText(zoneNameForDistance(state.distanceM), 640, 34);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '18px sans-serif';
-  ctx.fillText('Wattle runs for the Pardon Bell', 640, 60);
-  // Lives hearts, right.
-  drawLivesHearts(ctx, state.lives, 930, 20);
-  // Combo badge.
-  if (state.combo >= 2) {
-    ctx.fillStyle = '#ff5a1f';
+  ctx.fillText(Math.floor(world.distanceM) + ' m / ' + TOTAL_DISTANCE_M + ' m', 640, 42);
+  ctx.fillText(zoneNameFor(world.distanceM), 640, 74);
+  ctx.textAlign = 'right';
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = i < world.lives ? '#fff' : 'rgba(255,255,255,0.25)';
     ctx.beginPath();
-    ctx.roundRect(1120, 12, 140, 50, 10);
+    ctx.ellipse(1120 + i * 34, 36, 9, 16, 0.4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`COMBO x${state.combo}`, 1190, 45);
   }
-  // Shield + shard pips, bottom-left, on a dark pill so they read on any zone.
-  ctx.fillStyle = 'rgba(30, 18, 8, 0.72)';
-  ctx.beginPath();
-  ctx.roundRect(10, 84, 430, 34, 10);
-  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 22px sans-serif';
   ctx.textAlign = 'left';
+  ctx.fillText(comboLabel(world), 90, 132);
+  ctx.fillText('DECOY x' + world.decoys + '  [C]', 90, 164);
+  if (world.shield) {
+    ctx.fillStyle = '#ffd65a';
+    ctx.textAlign = 'left';
+    ctx.fillText('GRAVY SHIELD ✓', 90, 196);
+  }
+  ctx.fillStyle = '#ffd94d';
+  let shardText = 'SHARDS ';
+  for (let i = 0; i < 3; i++) shardText += i < world.shards ? '●' : '○';
+  ctx.fillText(shardText, 420, 164);
+  if (world.farmerMode === 'search') {
+    ctx.fillStyle = '#b8f28a';
+    ctx.textAlign = 'center';
+    ctx.fillText('FARMER IS SEARCHING...', 640, 132);
+  } else if (world.decoyActive) {
+    ctx.fillStyle = '#ffd65a';
+    ctx.textAlign = 'center';
+    ctx.fillText('FARMER CHASES THE DECOY!', 640, 132);
+  } else if (world.farmerGap < 110) {
+    ctx.fillStyle = '#ff6b4a';
+    ctx.textAlign = 'center';
+    ctx.fillText('HE IS RIGHT BEHIND YOU!', 640, 132);
+  }
+  const barY = GAME_HEIGHT - 46;
+  ctx.fillStyle = 'rgba(20,16,10,0.55)';
+  ctx.fillRect(90, barY, GAME_WIDTH - 180, 22);
+  ctx.fillStyle = '#f4c542';
+  const w = (GAME_WIDTH - 180) * Math.min(world.distanceM / TOTAL_DISTANCE_M, 1);
+  ctx.fillRect(90, barY, w, 22);
+  ctx.fillStyle = '#fff';
   ctx.font = 'bold 18px sans-serif';
-  ctx.fillStyle = state.shield ? '#ffd65a' : 'rgba(255,255,255,0.45)';
-  ctx.fillText(state.shield ? 'GRAVY SHIELD ✓' : 'GRAVY SHIELD —', 18, 108);
-  ctx.fillStyle = '#ffd65a';
-  ctx.fillText(`BELL SHARDS ${'●'.repeat(state.shards)}${'○'.repeat(3 - state.shards)}`, 240, 108);
+  ctx.textAlign = 'center';
+  ctx.fillText('PARDON BELL', 640, barY + 17);
   ctx.restore();
 }

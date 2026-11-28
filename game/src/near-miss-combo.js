@@ -1,30 +1,18 @@
-// Pardon Run — near-miss combo: slipping past an obstacle close enough to feel
-// it, without touching it, raises the combo up to x8. Getting hit resets it.
-import { PARDON_RUN_CONFIG } from './config.js';
-
-export function registerNearMiss(state, gapPx) {
-  if (gapPx > PARDON_RUN_CONFIG.nearMissBandPx) return 0;
-  state.combo = Math.min(PARDON_RUN_CONFIG.maxCombo, state.combo + 1);
-  state.comboTimer = 4;
-  state.bestCombo = Math.max(state.bestCombo, state.combo);
-  state.nearMisses += 1;
-  const bonus = 10 * state.combo;
-  state.score += bonus;
-  return bonus;
+// Pardon Run v2 — near-miss combo: jumping clean over an obstacle up close
+// builds the combo up to x8; each near-miss also pushes the farmer back.
+export function registerNearMiss(world) {
+  world.combo += 1;
+  if (world.combo > 8) world.combo = 8;
+  if (world.combo > world.bestCombo) world.bestCombo = world.combo;
+  world.nearMisses += 1;
+  world.score += 25 * world.combo;
+  world.farmerGap = Math.min(world.farmerGap + 15, 520);
 }
 
-export function resetNearMissCombo(state) {
-  state.combo = 0;
-  state.comboTimer = 0;
+export function resetNearMissCombo(world) {
+  world.combo = 0;
 }
 
-export function updateNearMissCombo(state, dt) {
-  if (state.comboTimer > 0) {
-    state.comboTimer -= dt;
-    if (state.comboTimer <= 0) state.combo = 0;
-  }
-}
-
-export function comboMultiplier(state) {
-  return state.combo > 0 ? state.combo : 1;
+export function comboLabel(world) {
+  return world.combo > 1 ? 'COMBO x' + world.combo : 'COMBO x1';
 }

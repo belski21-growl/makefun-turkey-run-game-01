@@ -1,5 +1,5 @@
-// Pardon Run — deterministic random numbers (mulberry32) so staged screenshots
-// and replays reproduce exactly from a seed.
+// Pardon Run v2 — deterministic seeded random (mulberry32) so a run with a
+// fixed seed replays exactly the same obstacles, pickups and hiding spots.
 export function createSeededRandom(seed) {
   let a = seed >>> 0;
   return function seededRandom() {
@@ -11,10 +11,10 @@ export function createSeededRandom(seed) {
   };
 }
 
-export function pickSeeded(rng, list) {
-  return list[Math.floor(rng() * list.length)];
+export function seededPick(rng, items) {
+  return items[Math.floor(rng() * items.length) % items.length];
 }
 
-export function rangeSeeded(rng, min, max) {
+export function seededRange(rng, min, max) {
   return min + rng() * (max - min);
 }

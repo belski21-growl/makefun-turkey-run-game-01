@@ -1,31 +1,29 @@
-// Pardon Run — background music: a quiet autumn folk loop, synthesized live
-// with soft triangle-wave notes. No audio files, no network.
-const MELODY = [
-  [392, 0.5], [440, 0.5], [523, 0.5], [440, 0.5],
-  [392, 0.5], [330, 0.5], [294, 1.0], [0, 0.5],
-  [392, 0.5], [440, 0.5], [587, 0.5], [523, 0.5],
-  [440, 0.5], [392, 0.5], [330, 1.0], [0, 0.5],
-];
+// Pardon Run v2 — background music: a quiet banjo-ish pluck loop in code
+// (triangle-wave arpeggio), different root per zone, night zones slower.
+import { ensureAudioContext } from './synthesized-sound.js';
 
-export function createBackgroundMusic(sound) {
-  let timer = null;
-  let step = 0;
-  function note(freq, dur) {
-    if (freq === 0) return;
-    sound.playSoftNote(freq, dur);
-  }
-  return {
-    start() {
-      if (timer) return;
-      timer = setInterval(() => {
-        const [freq, dur] = MELODY[step % MELODY.length];
-        step += 1;
-        note(freq, dur);
-      }, 500);
-    },
-    stop() {
-      if (timer) clearInterval(timer);
-      timer = null;
-    },
-  };
+const ROOTS = [262, 262, 294, 220, 196];
+const STEPS = [0, 4, 7, 12, 7, 4];
+
+export function updateBackgroundMusic(world, dt) {
+  if (typeof window === 'undefined') return;
+  world.musicT = (world.musicT || 0) - dt;
+  if (world.musicT > 0) return;
+  world.musicT = 0.42;
+  if (world.muted || world.screen !== 'play') return;
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  const root = ROOTS[world.zoneIndex] || 262;
+  const step = STEPS[Math.floor(world.time * 2.4) % STEPS.length];
+  const freq = root * Math.pow(2, step / 12);
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  gain.gain.setValueAtTime(0.045, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.38);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.4);
 }

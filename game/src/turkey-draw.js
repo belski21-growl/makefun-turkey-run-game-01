@@ -1,91 +1,69 @@
-// Pardon Run — draw Wattle the turkey in code: brown body, fanned tail, red
-// wattle, orange beak, running legs and a panicked eye. No image files.
-export function drawTurkey(ctx, turkey, state) {
-  const x = turkey.x;
-  const y = turkey.y;
-  const bob = turkey.onGround ? Math.sin(turkey.runPhase) * 3 : 0;
-  const legSwing = turkey.onGround ? Math.sin(turkey.runPhase) * 9 : 6;
+// Pardon Run v2 — Wattle the turkey, drawn in code: brown body, red wattle,
+// fanned tail, running legs that cycle with runPhase.
+export function drawTurkey(ctx, world) {
+  const t = world.turkey;
+  if (t.hidden) return;
+  const blink = t.invulnT > 0 && Math.floor(world.time * 12) % 2 === 0;
+  if (blink) return;
+  const x = t.x;
+  const y = t.y;
+  const legSwing = Math.sin(t.runPhase) * 10;
   ctx.save();
-  ctx.translate(x, y + bob);
-  if (turkey.stumbleTimer > 0) ctx.rotate(-0.25);
-  if (turkey.hiding) ctx.globalAlpha = 0.35;
-  // Fanned tail feathers.
+  ctx.translate(x, y);
+  if (world.shield) {
+    ctx.strokeStyle = 'rgba(255,213,90,0.9)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, -40, 58, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#5a3a1a';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-6, -14);
+  ctx.lineTo(-6 + legSwing, 0);
+  ctx.moveTo(6, -14);
+  ctx.lineTo(6 - legSwing, 0);
+  ctx.stroke();
   ctx.fillStyle = '#7a4a21';
   for (let i = -2; i <= 2; i++) {
     ctx.save();
-    ctx.translate(-26, -26);
-    ctx.rotate(i * 0.32);
+    ctx.rotate(i * 0.42);
     ctx.beginPath();
-    ctx.ellipse(0, -22, 7, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(-8, -52, 9, 24, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#c98a3d';
-    ctx.beginPath();
-    ctx.ellipse(0, -38, 4, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#7a4a21';
     ctx.restore();
   }
-  // Body.
-  ctx.fillStyle = '#8b5a2b';
+  ctx.fillStyle = '#8a5a2e';
   ctx.beginPath();
-  ctx.ellipse(0, -22, 30, 26, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -34, 30, 26, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#a06a35';
+  ctx.fillStyle = '#f2e3c9';
   ctx.beginPath();
-  ctx.ellipse(2, -16, 24, 18, 0, 0, Math.PI * 2);
+  ctx.ellipse(6, -26, 16, 12, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Wing.
-  ctx.fillStyle = '#6e4218';
+  ctx.fillStyle = '#8a5a2e';
   ctx.beginPath();
-  ctx.ellipse(-4, -20, 16, 11, -0.4, 0, Math.PI * 2);
+  ctx.arc(26, -58, 14, 0, Math.PI * 2);
   ctx.fill();
-  // Neck and head.
-  ctx.fillStyle = '#8b5a2b';
+  ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.ellipse(24, -48, 9, 16, 0.25, 0, Math.PI * 2);
+  ctx.arc(30, -62, 4, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#c98a3d';
+  ctx.fillStyle = '#1a1a1a';
   ctx.beginPath();
-  ctx.arc(28, -64, 13, 0, Math.PI * 2);
+  ctx.arc(31, -62, 2, 0, Math.PI * 2);
   ctx.fill();
-  // Beak.
-  ctx.fillStyle = '#e8912d';
+  ctx.fillStyle = '#e8a91c';
   ctx.beginPath();
-  ctx.moveTo(38, -66);
-  ctx.lineTo(52, -61);
-  ctx.lineTo(38, -57);
+  ctx.moveTo(38, -58);
+  ctx.lineTo(50, -54);
+  ctx.lineTo(38, -50);
   ctx.closePath();
   ctx.fill();
-  // Red wattle.
-  ctx.fillStyle = '#d63a2f';
+  ctx.fillStyle = '#d94f30';
   ctx.beginPath();
-  ctx.ellipse(34, -54, 5, 9, 0.3, 0, Math.PI * 2);
+  ctx.ellipse(34, -46, 4, 9, 0.3, 0, Math.PI * 2);
   ctx.fill();
-  // Panicked eye.
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(31, -67, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#1c1c1c';
-  ctx.beginPath();
-  ctx.arc(32, -67, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-  // Legs.
-  ctx.strokeStyle = '#e8912d';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-8, 2);
-  ctx.lineTo(-8 + legSwing, 14);
-  ctx.moveTo(8, 2);
-  ctx.lineTo(8 - legSwing, 14);
-  ctx.stroke();
-  // Gravy shield ring.
-  if (state.shield) {
-    ctx.strokeStyle = 'rgba(255, 214, 90, 0.9)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(0, -28, 52, 0, Math.PI * 2);
-    ctx.stroke();
-  }
   ctx.restore();
 }

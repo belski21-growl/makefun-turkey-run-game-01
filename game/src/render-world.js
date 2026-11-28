@@ -1,60 +1,92 @@
-// Pardon Run — render world: background, bell gate, hiding spots, pickups,
-// obstacles, farmer, turkey, particles, HUD and prompts, in that order.
-import { PARDON_RUN_CONFIG } from './config.js';
-import { drawParallaxBackground } from './parallax-background.js';
-import { drawHidingSpot } from './hiding-spot.js';
-import { drawCornPickup } from './corn-pickup.js';
-import { drawFeatherPickup } from './feather-pickup.js';
-import { drawGravyShieldPickup } from './gravy-shield.js';
-import { drawBellShardPickup } from './bell-shard.js';
+// Pardon Run v2 — world renderer: picks the zone background, then draws
+// spots, pickups, obstacles, decoy, turkey, farmer, leaves, HUD and messages.
+import { GAME_WIDTH, GAME_HEIGHT, GROUND_Y } from './config.js';
+import { drawZoneFarmyard } from './zone-farmyard.js';
+import { drawZoneBarn } from './zone-barn.js';
+import { drawZoneKitchen } from './zone-kitchen.js';
+import { drawZoneForest } from './zone-forest.js';
+import { drawZoneMoonriseGate } from './zone-moonrise-gate.js';
+import { drawTurkey } from './turkey-draw.js';
+import { drawFarmer } from './farmer-draw.js';
+import { drawDecoyTurkey } from './decoy-turkey.js';
+import { drawHidingSpot, drawHidingSpotLabel } from './hiding-spot.js';
 import { drawFenceObstacle } from './fence-obstacle.js';
 import { drawOvenHazard } from './oven-hazard.js';
 import { drawCarvingKnife } from './carving-knife.js';
 import { drawMudPuddle } from './mud-puddle.js';
 import { drawRollingPin } from './rolling-pin.js';
-import { drawFarmer } from './farmer-draw.js';
-import { drawTurkey } from './turkey-draw.js';
-import { drawPardonBell, drawPardonBellSign } from './pardon-bell.js';
-import { renderHudScoreDistanceLives } from './hud-score-distance-lives.js';
-import { drawDistanceMeter } from './distance-meter.js';
+import { drawHayBale } from './hay-bale.js';
+import { drawCornPickup } from './corn-pickup.js';
+import { drawFeatherPickup } from './feather-pickup.js';
+import { drawGravyShieldPickup } from './gravy-shield.js';
+import { drawBellShardPickup } from './bell-shard.js';
+import { drawMoonFeatherPickup } from './moon-feather.js';
+import { drawLeaves } from './leaves-falling.js';
+import { drawHudScoreDistanceLives } from './hud-score-distance-lives.js';
 
-export function renderWorld(ctx, world) {
-  const { state, turkey } = world;
-  drawParallaxBackground(ctx, state, world.scrollX);
-  // The Pardon Bell gate, visible as the run nears 1,200 m.
-  const bellX = PARDON_RUN_CONFIG.turkeyX + (PARDON_RUN_CONFIG.totalDistanceM - state.distanceM) / PARDON_RUN_CONFIG.metersPerPixel;
-  if (bellX < 1500 && bellX > -200) {
-    drawPardonBell(ctx, bellX, PARDON_RUN_CONFIG.groundY, state.time, state.bellRung);
-    drawPardonBellSign(ctx, bellX, PARDON_RUN_CONFIG.groundY);
+const ZONE_DRAW = [drawZoneFarmyard, drawZoneBarn, drawZoneKitchen, drawZoneForest, drawZoneMoonriseGate];
+
+export function drawWorld(ctx, world) {
+  ctx.save();
+  if (world.shakeT > 0) {
+    ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
   }
-  for (const s of world.hidingSpots) drawHidingSpot(ctx, s, PARDON_RUN_CONFIG.groundY);
+  ZONE_DRAW[world.zoneIndex](ctx, world);
+  for (const s of world.spots) {
+    drawHidingSpot(ctx, s);
+    drawHidingSpotLabel(ctx, s);
+  }
   for (const p of world.pickups) {
-    if (p.kind === 'corn') drawCornPickup(ctx, p, state.time);
-    else if (p.kind === 'feather') drawFeatherPickup(ctx, p, state.time);
-    else if (p.kind === 'shield') drawGravyShieldPickup(ctx, p, state.time);
-    else drawBellShardPickup(ctx, p, state.time);
+    if (p.taken) continue;
+    if (p.kind === 'corn') drawCornPickup(ctx, p);
+    else if (p.kind === 'feather') drawFeatherPickup(ctx, p);
+    else if (p.kind === 'shield') drawGravyShieldPickup(ctx, p);
+    else if (p.kind === 'shard') drawBellShardPickup(ctx, p);
+    else drawMoonFeatherPickup(ctx, p);
   }
   for (const o of world.obstacles) {
-    if (o.kind === 'fence') drawFenceObstacle(ctx, o, PARDON_RUN_CONFIG.groundY);
-    else if (o.kind === 'oven') drawOvenHazard(ctx, o, PARDON_RUN_CONFIG.groundY);
+    if (o.kind === 'fence') drawFenceObstacle(ctx, o);
+    else if (o.kind === 'oven') drawOvenHazard(ctx, o);
     else if (o.kind === 'knife-fall' || o.kind === 'knife-throw') drawCarvingKnife(ctx, o);
-    else if (o.kind === 'mud') drawMudPuddle(ctx, o, PARDON_RUN_CONFIG.groundY);
+    else if (o.kind === 'mud') drawMudPuddle(ctx, o);
     else if (o.kind === 'pin') drawRollingPin(ctx, o);
+    else drawHayBale(ctx, o);
   }
-  drawFarmer(ctx, state, state.time);
-  // Blink while invulnerable after a hit.
-  const blink = state.time < state.invulnerableUntil && Math.floor(state.time * 12) % 2 === 0;
-  if (!blink) drawTurkey(ctx, turkey, state);
-  world.particles.draw(ctx);
-  renderHudScoreDistanceLives(ctx, state, turkey);
-  drawDistanceMeter(ctx, state);
-  world.prompt.draw(ctx);
-  if (state.paused) {
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(0, 0, 1280, 720);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 54px sans-serif';
+  drawDecoyTurkey(ctx, world);
+  drawTurkey(ctx, world);
+  if (world.decoyActive) {
+    drawFarmer(ctx, world, false, world.decoyX - 70);
+  } else {
+    drawFarmer(ctx, world, false);
+  }
+  drawLeaves(ctx, world);
+  drawHudScoreDistanceLives(ctx, world);
+  drawDecoyButton(ctx, world);
+  if (world.msgT > 0 && world.msg) {
+    ctx.save();
     ctx.textAlign = 'center';
-    ctx.fillText('PAUSED — press P to run on', 640, 360);
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillStyle = world.msgColor;
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+    ctx.lineWidth = 6;
+    ctx.strokeText(world.msg, 640, 210);
+    ctx.fillText(world.msg, 640, 210);
+    ctx.restore();
   }
+  ctx.restore();
+}
+
+function drawDecoyButton(ctx, world) {
+  if (world.screen !== 'play') return;
+  ctx.save();
+  ctx.fillStyle = world.decoys > 0 ? 'rgba(201,162,39,0.9)' : 'rgba(120,120,120,0.6)';
+  ctx.fillRect(1060, 690, 160, 52);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1060, 690, 160, 52);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('DECOY [C] x' + world.decoys, 1140, 724);
+  ctx.restore();
 }
