@@ -1,1 +1,8 @@
-[{"name":"1-title.png","query":"?shot=start&seed=1"},{"name":"2-gameplay-hud.png","query":"?shot=play&seed=1"},{"name":"3-forest-gate.png","query":"?shot=gate&seed=1"},{"name":"4-end-caught.png","query":"?shot=caught&seed=1"}]
+{
+  "shots": {
+    "start": { "query": "?shot=start&seed=1", "file": "screenshots/1-start.png", "result": "title" },
+    "play": { "query": "?shot=play&seed=1", "file": "screenshots/2-gameplay-hud.png", "dist": 1500, "score": 28111, "result": "running" },
+    "gate": { "query": "?shot=gate&seed=1", "file": "screenshots/3-moonrise-gate.png", "dist": 2790, "score": 52411, "result": "running" },
+    "escaped": { "query": "?shot=escaped&seed=1", "file": "screenshots/4-end-escaped.png", "dist": 3000, "score": 62371, "result": "escaped" }
+  }
+}

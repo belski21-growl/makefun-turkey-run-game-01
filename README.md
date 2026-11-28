@@ -4,15 +4,13 @@
 [![rank](https://make.fun/badge/turkey-run-game-01/belski21-growl/makefun-turkey-run-game-01/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 [![reward](https://make.fun/badge/turkey-run-game-01/belski21-growl/makefun-turkey-run-game-01/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 
-**Pardon Run — Wattle's 1,500 m Escape: 5 Zones, 1 Decoy, 1 Bell.** A complete
-turkey escape game for the make.fun turkey-run-game-01 bounty: Wattle the
-turkey sprints 1,500 m through farmyard, barn, kitchen, forest and the
-moonlit Moonrise Gate to ring the Pardon Bell, chased by a farmer who chases,
-searches your last hiding spot and patrols the corner. Dodge fences, bursting
-ovens, falling and thrown carving knives, mud puddles, rolling pins and
-tumbling hay bales. Grab corn, feathers, gravy shields, bell shards and moon
-feathers. **New twist: press C to drop a DECOY TURKEY** — the farmer chases
-the straw turkey for 3 seconds while you sprint away (3 per run).
+**Pardon Run: Wattle's 3,000 m Escape.** A fresh 3D rebuild of the turkey escape
+game, using Three.js r180 vendored locally as minified files. Wattle sprints
+3,000 m down a three-lane track through five zones (farmyard, barn, kitchen,
+forest, moonrise gate) to ring the Pardon Bell. A farmer chases in three AI
+modes; dodge seven obstacle kinds, collect five pickups. **New third differentiator:
+bell-shard assembly** - collect 3 shards to form a bell in the HUD, then ring it
+from a distance and knock the farmer back for 3 seconds.
 
 ## How to run
 
@@ -21,15 +19,25 @@ node serve.ts
 # open http://localhost:8080 in desktop Chrome
 ```
 
-No build step, no network: every file loads from `game/` and all art is drawn
-in code, all sound is synthesized with WebAudio.
+No build step, no network at runtime: all art is code-drawn 3D geometry and all
+sound is synthesized with WebAudio.
 
 ## Controls
 
-- **Space / ↑** — jump (also starts the game)
-- **S / ↓** — hide in the nearest hay bale, pumpkin or crate
-- **C** — drop a decoy turkey (or click the DECOY button)
-- **Enter** — start, **R** — restart, **M** — mute
+- Left / Right arrows (or A / D) - change lanes
+- Up arrow / Space (or W) - jump
+- Down arrow (or S) - slide
+- C - drop a straw decoy turkey (or click the DECOY button), 3 per run
+- E - ring the assembled Pardon Bell from afar
+- Shift - hide at the nearest spot
+- R - restart
 
-Near-miss jumps build a combo up to x8. Three feathers are three lives.
-Three bell shards rebuild the Pardon Bell for +500.
+Near-miss dodges build a combo up to x8. Three feathers are three lives.
+Three bell shards rebuild the Pardon Bell and unlock the distant ring.
+
+## Deterministic staged shots
+
+The four screenshots are real headless-Chromium renders of the game at 1280x800,
+staged by `?shot=start|play|gate|escaped&seed=1`. Staged score and distance are
+replayed from the simulation the auto-player uses, so they are honest sim numbers.
+See `shots.json` and `build-log.md`.
